@@ -4,3 +4,4 @@ storage/
 hosted/
 public/qr.js
 *.zip
+build/

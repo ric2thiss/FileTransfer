@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">
-<ellipse cx="99" cy="105" rx="62" ry="6" fill="#d4efe8"/>
+<ellipse cx="99" cy="105" rx="62" ry="6" fill="#d4dfff"/>
 <g transform="rotate(-16 73 64)"><rect x="45" y="25" width="58" height="72" rx="8" fill="#ffbf60"/><rect x="51" y="32" width="46" height="46" rx="4" fill="#fff1cc"/><circle cx="63" cy="45" r="6" fill="#ffb344"/><path d="m51 68 14-13 9 9 11-15 12 14v15H51" fill="#f49a38"/></g>
 <g transform="rotate(16 132 66)"><rect x="105" y="27" width="53" height="68" rx="8" fill="#9285ee"/><circle cx="132" cy="60" r="16" fill="#cfcaff"/><path d="M128 52v16l12-8" fill="white"/></g>
-<path d="M71 89V19Q71 11 79 11H114L131 28V89Z" fill="white" stroke="#a2dcd3" stroke-width="2"/><path d="M114 11V23Q114 28 119 28H131" fill="#a2dcd3"/><path d="M83 32h20M83 41h35M83 50h30" stroke="#9cdad1" stroke-width="4" stroke-linecap="round"/>
-<path d="M46 91V56Q46 49 53 49H82L92 58H147Q154 58 154 66V91Z" fill="#008574"/>
-<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#44d9ba"/><stop offset="1" stop-color="#09ac93"/></linearGradient></defs>
+<path d="M71 89V19Q71 11 79 11H114L131 28V89Z" fill="white" stroke="#a2b8fd" stroke-width="2"/><path d="M114 11V23Q114 28 119 28H131" fill="#a2b8fd"/><path d="M83 32h20M83 41h35M83 50h30" stroke="#95b1fa" stroke-width="4" stroke-linecap="round"/>
+<path d="M46 91V56Q46 49 53 49H82L92 58H147Q154 58 154 66V91Z" fill="#1536bf"/>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#679aff"/><stop offset="1" stop-color="#2344ea"/></linearGradient></defs>
 <path d="M45 71Q44 64 52 64H148Q156 64 155 71L151 98Q150 105 142 105H58Q50 105 49 98Z" fill="url(#a)"/>
 <path d="M100 95V75m-9 9 9-9 9 9" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M26 24q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M169 10q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9" fill="#24bfa4"/><circle cx="179" cy="77" r="3" fill="#ffb455"/><circle cx="24" cy="82" r="3" fill="#aba1ff"/></svg>
+<path d="M26 24q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M169 10q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9" fill="#3465ff"/><circle cx="179" cy="77" r="3" fill="#ffb455"/><circle cx="24" cy="82" r="3" fill="#aba1ff"/></svg>

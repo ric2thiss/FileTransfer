@@ -4,9 +4,11 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node smoke.js",
-    "start": "node server.js",
-    "prepare": "node build-qr.js"
+    "test": "node --test tests/*.test.mjs",
+    "start": "node scripts/build.cjs && node server.js",
+    "prepare": "node scripts/build-qr.cjs",
+    "browser": "node tests/browser.cjs",
+    "hosted": "node scripts/build.cjs --hosted"
   },
   "keywords": [],
   "author": "Ric Charles Paquibot",
@@ -14,15 +16,18 @@
   "type": "commonjs",
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",
-    "express": "^5.3.0",
     "lucide-static": "^1.98.0",
-    "multer": "^2.5.0",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
     "jsqr": "^1.4.0",
+    "miniflare": "^5.20261207.1",
     "playwright-core": "^1.66.1",
-    "pngjs": "^7.0.0"
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.3"
+  },
+  "overrides": {
+    "ws": "8.23.4"
   }
 }
