@@ -50,7 +50,7 @@ function rows(list, code) {
           : (file.size / 1e6).toFixed(2) + " MB";
     if (!code)
       row.querySelector("button").onclick = () => {
-        files.splice(n, 1);
+        files = files.filter((_, index) => index !== n);
         send();
       };
     if (code) {
@@ -95,6 +95,7 @@ function send() {
     drop.classList.remove("drag");
     add(e.dataTransfer.files);
   };
+  if (pendingTransfers.has(files)) $(".primary").textContent = "Resume upload";
   $(".primary").onclick = () => {
     if (!files.length) return picker.click();
     const buttons = document.querySelectorAll("section button");

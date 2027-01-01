@@ -22,32 +22,65 @@ const post = async (path, body, token = "start") => {
   );
   await assert.rejects(post("/" + code + "/1", "abc", "wrong"), /403/);
   const parts = [];
-  for (let offset = 0; offset < size; offset += partSize) {
-    const n = parts.length + 1;
-    parts.push(
-      await post(
-        "/" + code + "/" + n,
-        Buffer.alloc(Math.min(size - offset, partSize), n),
-        token,
-      ),
-    );
-  }
-  await post("/" + code + "/complete", JSON.stringify(parts), token);
-  const download = await fetch(base + "api/files/" + code + "/0");
-  assert.equal(download.status, 200);
-  let bytes = 0;
-  for await (const data of download.body) {
-    let i = 0;
-    while (i < data.length) {
-      const len = Math.min(data.length - i, partSize - (bytes % partSize));
-      assert.ok(
-        Buffer.from(data.subarray(i, i + len)).equals(
-          Buffer.alloc(len, 1 + Math.floor(bytes / partSize)),
-        ),
-      );
-      bytes += len;
-      i += len;
+  let next = 0,
+    sent = 0;
+  async function worker() {
+    while (next < size) {
+      const offset = next;
+      next += partSize;
+      const n = 1 + offset / partSize;
+      const data = Buffer.alloc(Math.min(size - offset, partSize), n);
+      for (let attempt = 0; ; attempt++) {
+        try {
+          parts[n - 1] = await post("/" + code + "/" + n, data, token);
+          break;
+        } catch (error) {
+          if (attempt === 3) throw error;
+          await new Promise((resolve) =>
+            setTimeout(resolve, 1000 * (attempt + 1)),
+          );
+        }
+      }
+      sent += data.length;
+      if (Math.floor(sent / 1e8) !== Math.floor((sent - data.length) / 1e8))
+        console.log("Uploaded", sent);
     }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  const complete = () =>
+    post("/" + code + "/complete", JSON.stringify(parts), token);
+  assert.equal((await complete()).code, code);
+  assert.equal((await complete()).code, code);
+  console.log("Finalized twice safely");
+  const url = base + "api/files/" + code + "/0";
+  let bytes = 0;
+  for (let attempt = 0; bytes < size; attempt++) {
+    const start = bytes;
+    try {
+      const download = await fetch(url, {
+        headers: start ? { Range: "bytes=" + start + "-" } : {},
+      });
+      assert.equal(download.status, start ? 206 : 200);
+      for await (const data of download.body) {
+        let i = 0;
+        while (i < data.length) {
+          const len = Math.min(data.length - i, partSize - (bytes % partSize));
+          assert.ok(
+            Buffer.from(data.subarray(i, i + len)).equals(
+              Buffer.alloc(len, 1 + Math.floor(bytes / partSize)),
+            ),
+          );
+          bytes += len;
+          if (Math.floor(bytes / 1e8) !== Math.floor((bytes - len) / 1e8))
+            console.log("Verified", bytes);
+          i += len;
+        }
+      }
+    } catch (error) {
+      if (error.code === "ERR_ASSERTION" || attempt >= 3) throw error;
+      console.log("Retrying from byte", bytes);
+    }
+    if (attempt >= 3) break;
   }
   assert.equal(bytes, size);
   console.log("Verified", bytes, "bytes in", parts.length, "parts");

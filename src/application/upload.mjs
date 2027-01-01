@@ -36,7 +36,7 @@ export async function upload(req, bucket, path) {
       await upload?.abort();
       throw err;
     }
-    return Response.json({ code, token, partSize: PART });
+    return Response.json({ code, token, expires, partSize: PART });
   }
   const match = path.match(
     /^\/api\/uploads\/([A-Z2-9]{8})\/(complete|[1-9]\d{0,2})$/,

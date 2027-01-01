@@ -8,7 +8,8 @@
     "start": "node scripts/build.cjs && node server.js",
     "prepare": "node scripts/build-qr.cjs",
     "browser": "node tests/browser.cjs",
-    "hosted": "node scripts/build.cjs --hosted"
+    "hosted": "node scripts/build.cjs --hosted",
+    "resume": "node tests/resume.cjs"
   },
   "keywords": [],
   "author": "Ric Charles Paquibot",
