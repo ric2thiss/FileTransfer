@@ -78,6 +78,7 @@ function rows(list, code) {
       const drive = document.createElement("button");
       drive.className = "accent drive";
       drive.textContent = "Save to Drive";
+      prepareDrive(drive);
       drive.onclick = () => saveDrive(drive, [{ ...file, url }]);
       const group = document.createElement("div");
       group.append(row, drive);
@@ -208,6 +209,7 @@ function receive(code = "") {
       const auto = document.createElement("button");
       auto.className = "auto";
       auto.textContent = "Connect Google & auto-save all files";
+      prepareDrive(auto);
       auto.onclick = () =>
         saveDrive(
           auto,

@@ -11,7 +11,15 @@ function connect() {
         r.access_token
           ? resolve(r.access_token)
           : reject(Error("Access was not granted.")),
-      error_callback: () => reject(Error("Google sign-in closed or blocked.")),
+      error_callback: ({ type } = {}) => {
+        const message =
+          type === "popup_failed_to_open"
+            ? "Your browser blocked Google sign-in. Allow pop-ups for this site and try again."
+            : type === "popup_closed"
+              ? "Google sign-in closed before it finished. Try again and keep the Google window open until you return to Relay."
+              : "Google sign-in could not finish. Try again in Chrome or Safari.";
+        reject(Error(message));
+      },
     });
     client.requestAccessToken();
   });
@@ -62,25 +70,78 @@ async function copyFile(file, token, update) {
     update(Math.floor((end / file.size) * 100));
   }
 }
+let googleLoading;
+function loadGoogle() {
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  if (!googleLoading)
+    googleLoading = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const timer = setTimeout(fail, 15000);
+      function fail() {
+        clearTimeout(timer);
+        script.remove();
+        googleLoading = null;
+        reject(
+          Error(
+            "Could not load Google sign-in. Check your connection or content blocker.",
+          ),
+        );
+      }
+      script.src = "https://accounts.google.com/gsi/client";
+      script.onerror = fail;
+      script.onload = () => {
+        clearTimeout(timer);
+        if (window.google?.accounts?.oauth2) resolve();
+        else fail();
+      };
+      document.head.append(script);
+    });
+  return googleLoading;
+}
+function prepareDrive(button) {
+  const warm = () => loadGoogle().catch(() => {});
+  button.addEventListener("pointerenter", warm, { once: true });
+  button.addEventListener("focus", warm, { once: true });
+}
+function showDriveError(message, items) {
+  const output = document.querySelector("#error");
+  output.textContent = message + " You can still download the files.";
+  const code = new URL(items[0].url, location.origin).pathname.split("/")[3];
+  const help = document.createElement("small");
+  help.textContent =
+    "Using an in-app browser? Copy this link and open it in Chrome or Safari.";
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = "Copy transfer link";
+  copy.onclick = async () => {
+    const link = location.origin + "/?code=" + code;
+    try {
+      await navigator.clipboard.writeText(link);
+      copy.textContent = "Link copied";
+    } catch {
+      const input = document.createElement("input");
+      input.readOnly = true;
+      input.value = link;
+      copy.replaceWith(input);
+      input.select();
+    }
+  };
+  output.append(help, copy);
+}
 async function saveDrive(button, items) {
-  const original = button.textContent;
+  const original = (button.dataset.label ??= button.textContent);
+  document.querySelector("#error").replaceChildren();
   button.disabled = true;
   try {
     if (!window.google?.accounts?.oauth2) {
-      button.textContent = "Loading Google…";
-      await new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://accounts.google.com/gsi/client";
-        script.onload = resolve;
-        script.onerror = () => reject(Error("Google sign-in unavailable."));
-        document.head.append(script);
-      });
-      if (!navigator.userActivation.isActive) {
-        button.textContent = "Continue with Google";
-        button.disabled = false;
-        return;
-      }
+      button.textContent = "Loading Google�";
+      await loadGoogle();
+      button.textContent = "Continue with Google";
+      button.disabled = false;
+      return;
     }
+    // Google's popup must be requested synchronously from a trusted gesture.
+    button.textContent = "Waiting for Google�";
     const token = await connect();
     for (const [i, file] of items.entries()) {
       const update = (n) =>
@@ -93,7 +154,6 @@ async function saveDrive(button, items) {
   } catch (e) {
     button.textContent = original;
     button.disabled = false;
-    document.querySelector("#error").textContent =
-      e.message + " You can still download the files.";
+    if (button.isConnected) showDriveError(e.message, items);
   }
 }

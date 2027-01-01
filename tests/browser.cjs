@@ -36,7 +36,7 @@ const { chromium } = require("playwright-core"),
     await b.route("https://accounts.google.com/gsi/client", (r) =>
       r.fulfill({
         contentType: "application/javascript",
-        body: "window.google={accounts:{oauth2:{initTokenClient:({callback})=>({requestAccessToken:()=>callback({access_token:'test'})})}}}",
+        body: "window.google={accounts:{oauth2:{initTokenClient:({callback,error_callback})=>({requestAccessToken:()=>{if(!navigator.userActivation.isActive)throw Error('No gesture');const type=window.nextError.shift();if(type)error_callback({type});else callback({access_token:'test'})}})}}}",
       }),
     );
     let copies = 0;
@@ -52,6 +52,15 @@ const { chromium } = require("playwright-core"),
       if (route.request().method() === "PUT") copies++;
       return route.fulfill({ headers, status: 200, body: "{}" });
     });
+    await b.evaluate(() => {
+      window.nextError = ["popup_failed_to_open", "popup_closed"];
+      document.querySelector(".auto").click();
+    });
+    await b.getByText("Continue with Google", { exact: true }).click();
+    await b.getByText(/Your browser blocked/).waitFor();
+    await b.getByText("Copy transfer link", { exact: true }).waitFor();
+    await b.click(".auto");
+    await b.getByText(/closed before it finished/).waitFor();
     await b.click(".auto");
     await b.getByText("Saved to Google Drive", { exact: true }).waitFor();
     assert.equal(copies, 2);
