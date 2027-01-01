@@ -1,0 +1,10 @@
+{
+ "name":"relay-transfer-api",
+ "main":"src/cloudflare.mjs",
+ "compatibility_date":"2026-05-01",
+ "workers_dev":true,
+ "preview_urls":false,
+ "vars":{"WEB_ORIGIN":"https://filetransfer-rho.vercel.app"},
+ "durable_objects":{"bindings":[{"name":"RELAY","class_name":"RelayStore"}]},
+ "migrations":[{"tag":"v1","new_sqlite_classes":["RelayStore"]}]
+}

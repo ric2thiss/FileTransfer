@@ -37,6 +37,39 @@ for (const icon of [
     "node_modules/lucide-static/icons/" + icon + ".svg",
     "image/svg+xml",
   );
+if (process.argv.includes("--web")) {
+  const origin =
+    process.env.RELAY_API_ORIGIN ||
+    "https://relay-transfer-api.ric2thiss.workers.dev";
+  const parsed = new URL(origin);
+  if (
+    parsed.origin !== origin ||
+    (parsed.protocol !== "https:" && parsed.hostname !== "127.0.0.1")
+  )
+    throw Error("Invalid API origin");
+  fs.mkdirSync("dist/icons", { recursive: true });
+  for (const [path, [type, encoded]] of Object.entries(assets)) {
+    let data = Buffer.from(encoded, "base64");
+    if (path === "/upload.js")
+      data = Buffer.concat([
+        Buffer.from(
+          "window.RELAY_API_ORIGIN=" + JSON.stringify(origin) + ";\n",
+        ),
+        data,
+      ]);
+    if (path === "/privacy.html")
+      data = Buffer.from(
+        data
+          .toString()
+          .replace(
+            /Physical deletion runs[\s\S]*?longer\./,
+            "Cloudflare schedules deletion at expiry. Cleanup can take longer.",
+          ),
+      );
+    fs.writeFileSync("dist" + (path === "/" ? "/index.html" : path), data);
+  }
+  process.exit(0);
+}
 require("esbuild").buildSync({
   entryPoints: ["src/worker.mjs"],
   bundle: true,

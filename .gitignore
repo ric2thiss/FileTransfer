@@ -5,3 +5,8 @@ hosted/
 public/qr.js
 *.zip
 build/
+dist/
+.wrangler/
+.vercel/
+.env*
+.dev.vars*

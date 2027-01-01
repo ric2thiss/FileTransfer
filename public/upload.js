@@ -1,3 +1,4 @@
+const RELAY_ORIGIN = window.RELAY_API_ORIGIN || "";
 // Keep acknowledged parts only for the current, unchanged selection in this tab.
 const pendingTransfers = new WeakMap();
 
@@ -10,7 +11,7 @@ async function uploadFiles(files, progress) {
     for (let attempt = 0; ; attempt++) {
       signal.throwIfAborted();
       try {
-        const response = await fetch("/api/uploads" + path, {
+        const response = await fetch(RELAY_ORIGIN + "/api/uploads" + path, {
           method: "POST",
           headers: { "X-Relay": token },
           body,

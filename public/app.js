@@ -23,7 +23,7 @@ function mode(send) {
 function rows(list, code) {
   list.forEach((file, n) => {
     const row = document.createElement("div"),
-      url = "/api/files/" + code + "/" + n;
+      url = RELAY_ORIGIN + "/api/files/" + code + "/" + n;
     row.className = "row";
     row.innerHTML =
       (code &&
@@ -174,7 +174,7 @@ function receive(code = "") {
     }
     $(".primary").disabled = true;
     try {
-      const response = await fetch("/api/files/" + key),
+      const response = await fetch(RELAY_ORIGIN + "/api/files/" + key),
         data = await response.json();
       if (v !== version) return;
       if (!response.ok) throw Error(data.error);
@@ -192,7 +192,7 @@ function receive(code = "") {
           auto,
           data.files.map((f, i) => ({
             ...f,
-            url: "/api/files/" + key + "/" + i,
+            url: RELAY_ORIGIN + "/api/files/" + key + "/" + i,
           })),
         );
       $("#list").after(auto);

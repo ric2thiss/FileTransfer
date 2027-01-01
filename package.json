@@ -2,14 +2,15 @@
   "name": "filetransfer",
   "version": "1.0.0",
   "description": "",
-  "main": "server.js",
+  "main": "src/cloudflare.mjs",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "start": "node scripts/build.cjs && node server.js",
+    "start": "node scripts/build.cjs && node scripts/local.cjs",
     "prepare": "node scripts/build-qr.cjs",
     "browser": "node tests/browser.cjs",
     "hosted": "node scripts/build.cjs --hosted",
-    "resume": "node tests/resume.cjs"
+    "resume": "node tests/resume.cjs",
+    "build": "node scripts/build.cjs --web"
   },
   "keywords": [],
   "author": "Ric Charles Paquibot",
