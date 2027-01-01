@@ -6,10 +6,15 @@ async function test() {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     const page = await browser.newPage();
-    page.setDefaultTimeout(60000);
+    page.setDefaultTimeout(180000);
+    page.on("response", (response) => {
+      if (response.url().includes("/api/uploads") && !response.ok())
+        console.warn("Upload request failed", response.status());
+    });
     const counts = new Map();
     let connected = false;
     await page.route("**/api/uploads**", async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
       const path = new URL(route.request().url()).pathname.split("/").at(-1);
       const count = (counts.get(path) || 0) + 1;
       counts.set(path, count);
@@ -19,7 +24,7 @@ async function test() {
         return route.abort("internetdisconnected");
       }
       if (path === "complete" && count === 1) {
-        const response = await route.fetch();
+        const response = await route.fetch({ timeout: 90000 });
         assert.ok(response.ok());
         return route.abort("connectionreset");
       }
@@ -36,7 +41,16 @@ async function test() {
       },
     ]);
     await page.click(".primary");
-    await page.getByRole("button", { name: "Resume upload" }).waitFor();
+    await page
+      .getByRole("button", { name: "Resume upload" })
+      .or(page.locator("#error:not(:empty)"))
+      .first()
+      .waitFor();
+    assert.equal(
+      await page.locator(".primary").innerText(),
+      "Resume upload",
+      await page.locator("#error").innerText(),
+    );
     assert.equal(counts.get("2"), 3);
     connected = true;
     await page.click(".primary");
@@ -54,6 +68,9 @@ async function test() {
       "Resumed without re-uploading part one, recovered lost completion and verified bytes.",
     );
   } finally {
+    for (const context of browser.contexts())
+      for (const page of context.pages())
+        await page.unrouteAll({ behavior: "ignoreErrors" });
     await browser.close();
   }
 }

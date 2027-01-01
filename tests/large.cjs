@@ -53,6 +53,24 @@ const post = async (path, body, token = "start") => {
   assert.equal((await complete()).code, code);
   console.log("Finalized twice safely");
   const url = base + "api/files/" + code + "/0";
+  // Drive and resumed downloads can request a range across a storage boundary.
+  const boundary = 64 * 1024 * 1024;
+  if (size >= boundary + 2) {
+    const range = await fetch(url, {
+      headers: { Range: "bytes=" + (boundary - 2) + "-" + (boundary + 1) },
+    });
+    assert.equal(range.status, 206);
+    assert.equal(
+      range.headers.get("content-range"),
+      `bytes ${boundary - 2}-${boundary + 1}/${size}`,
+    );
+    const before = boundary / partSize;
+    assert.deepEqual(
+      new Uint8Array(await range.arrayBuffer()),
+      Uint8Array.of(before, before, before + 1, before + 1),
+    );
+    console.log("Verified a range across the segment boundary");
+  }
   let bytes = 0;
   for (let attempt = 0; bytes < size; attempt++) {
     const start = bytes;
