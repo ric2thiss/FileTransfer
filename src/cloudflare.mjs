@@ -6,9 +6,6 @@ const segment = (env, token, index) => env.RELAY.getByName(token + "-" + index);
 async function handle(req, env) {
   const url = new URL(req.url),
     path = url.pathname;
-  const origin = req.headers.get("Origin");
-  if (origin && origin !== env.WEB_ORIGIN)
-    return fail("Origin not allowed.", 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204 });
   const catalog = env.RELAY.getByName("catalog");
   if (req.method === "POST") {
@@ -146,6 +143,12 @@ async function pipeSegments(env, token, pos, remaining, destination) {
 }
 export default {
   async fetch(req, env) {
+    const origin = req.headers.get("Origin");
+    const allowed = (env.WEB_ORIGIN || "")
+      .split(",")
+      .map(value => value.trim().replace(/\/$/, ""));
+    if (origin && !allowed.includes(origin))
+      return fail("Origin not allowed.", 403);
     let response;
     try {
       response = await handle(req, env);
@@ -155,7 +158,8 @@ export default {
     }
     const res = new Response(response.body, response);
     const h = res.headers;
-    h.set("Access-Control-Allow-Origin", env.WEB_ORIGIN);
+    h.append("Vary", "Origin");
+    if (origin) h.set("Access-Control-Allow-Origin", origin);
     h.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     h.set("Access-Control-Allow-Headers", "X-Relay, Content-Type, Range");
     h.set(

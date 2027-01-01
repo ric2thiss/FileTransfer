@@ -19,6 +19,7 @@ const { chromium } = require("playwright-core"),
     await a.click(".primary");
     const code = (await a.innerText(".code")).trim(),
       link = await a.inputValue("input");
+    assert.equal(link, new URL("/?code=" + code, base).href);
     const png = require("pngjs").PNG.sync.read(
       await a.locator("#qr").screenshot(),
     );

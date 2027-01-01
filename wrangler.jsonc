@@ -4,7 +4,7 @@
  "compatibility_date":"2026-05-01",
  "workers_dev":true,
  "preview_urls":false,
- "vars":{"WEB_ORIGIN":"https://filetransfer-rho.vercel.app"},
+ "keep_vars":true,
  "durable_objects":{"bindings":[{"name":"RELAY","class_name":"RelayStore"}]},
  "migrations":[{"tag":"v1","new_sqlite_classes":["RelayStore"]}]
 }

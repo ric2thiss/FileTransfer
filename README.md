@@ -1,12 +1,12 @@
 # Relay File Transfer
 
-[Open Relay](https://filetransfer-rho.vercel.app/) to share up to 20 files totaling 1 GB (1,000,000,000 bytes). Anyone with a code, URL or QR can download the files for 24 hours after upload starts. There is no end-to-end encryption. Avoid sensitive files.
+[Open Relay](https://filetransfer-ric.vercel.app/) to share up to 20 files totaling 1 GB (1,000,000,000 bytes). Anyone with a code, URL or QR can download the files for 24 hours after upload starts. There is no end-to-end encryption. Avoid sensitive files.
 
 ## Deployment
 
 - Vercel serves static files only. The linked GitHub main branch builds with npm run build and publishes dist. The framework preset is Other, configured by vercel.json.
 - The browser transfers files directly to https://relay-transfer-api.ric2thiss.workers.dev. Cloudflare handles uploads, downloads, expiry and metadata. Deploy API changes separately using Wrangler 4 with wrangler deploy from the repository root after authenticating to the intended account.
-- The production origin in wrangler.jsonc, Google OAuth authorized JavaScript origins, the Worker address in scripts/build.cjs and the Vercel content security policy must match your deployment. No Google client secret belongs in this repository.
+- Share links and QR codes use the current browser origin. When changing domains, update WEB_ORIGIN in Cloudflare Worker settings (comma-separated exact origins, preserved by keep_vars) and update Google OAuth authorized JavaScript origins, homepage and privacy links. Remove retired domains. For first deployment use `wrangler deploy --var WEB_ORIGIN:https://your-domain.example`. The Worker address in scripts/build.cjs and the Vercel content security policy must match your deployment. No Google client secret belongs in this repository.
 - The previous ChatGPT Sites app and R2 storage are separate. Use the original links there for pre-migration transfers. Its legacy entry point is src/worker.mjs.
 
 ## Free storage design
