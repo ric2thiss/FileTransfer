@@ -111,44 +111,38 @@ async function handle(req, env) {
   headers["Accept-Ranges"] = "bytes";
   if (range)
     headers["Content-Range"] = "bytes " + start + "-" + end + "/" + file.size;
-  let pos = file.offset + start,
-    remaining = end - start + 1,
-    reader;
-  const body = remaining
-    ? new ReadableStream({
-        async pull(controller) {
-          while (remaining > 0) {
-            if (!reader) {
-              const offset = pos % SEGMENT,
-                length = Math.min(remaining, SEGMENT - offset);
-              const res = await segment(
-                env,
-                entry.token,
-                Math.floor(pos / SEGMENT),
-              ).fetch(
-                "https://internal/?offset=" + offset + "&length=" + length,
-              );
-              if (!res.ok) throw Error("Segment unavailable.");
-              reader = res.body.getReader();
-            }
-            const { done, value } = await reader.read();
-            if (done) {
-              reader = null;
-              continue;
-            }
-            controller.enqueue(value);
-            pos += value.byteLength;
-            remaining -= value.byteLength;
-            if (!remaining) controller.close();
-            return;
-          }
-        },
-        cancel() {
-          return reader?.cancel();
-        },
-      })
-    : null;
+  const length = end - start + 1;
+  let body = null;
+  if (length) {
+    const stream = new FixedLengthStream(length);
+    body = stream.readable;
+    // Use the runtime's native stream pipeline and signal a truncated response to clients.
+    pipeSegments(
+      env,
+      entry.token,
+      file.offset + start,
+      length,
+      stream.writable,
+    ).catch(async () => {
+      try {
+        await stream.writable.abort();
+      } catch {}
+    });
+  }
   return new Response(body, { status: range ? 206 : 200, headers });
+}
+async function pipeSegments(env, token, pos, remaining, destination) {
+  while (remaining) {
+    const offset = pos % SEGMENT;
+    const length = Math.min(remaining, SEGMENT - offset);
+    const source = await segment(env, token, Math.floor(pos / SEGMENT)).fetch(
+      "https://internal/?offset=" + offset + "&length=" + length,
+    );
+    if (!source.ok) throw Error("Segment unavailable");
+    await source.body.pipeTo(destination, { preventClose: remaining > length });
+    pos += length;
+    remaining -= length;
+  }
 }
 export default {
   async fetch(req, env) {
@@ -164,6 +158,10 @@ export default {
     h.set("Access-Control-Allow-Origin", env.WEB_ORIGIN);
     h.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     h.set("Access-Control-Allow-Headers", "X-Relay, Content-Type, Range");
+    h.set(
+      "Access-Control-Expose-Headers",
+      "Content-Range, Content-Disposition",
+    );
     h.set("Access-Control-Max-Age", "600");
     h.set("Cache-Control", "no-store");
     h.set("X-Content-Type-Options", "nosniff");

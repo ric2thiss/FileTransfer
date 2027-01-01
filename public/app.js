@@ -3,6 +3,9 @@ const $ = (s) => document.querySelector(s),
   error = $("#error");
 let files = [],
   version = 0;
+if (RELAY_ORIGIN && navigator.serviceWorker) {
+  navigator.serviceWorker.register("/download-worker.js").catch(() => {});
+}
 function icons() {
   document
     .querySelectorAll("i")
@@ -54,6 +57,24 @@ function rows(list, code) {
         send();
       };
     if (code) {
+      const download = row.querySelector(".action");
+      if (
+        RELAY_ORIGIN &&
+        file.size > 8 * 1024 * 1024 &&
+        navigator.serviceWorker
+      ) {
+        const enable = () => {
+          if (navigator.serviceWorker.controller) {
+            download.href = "/download/" + code + "/" + n;
+            download.removeAttribute("download");
+          }
+        };
+        enable();
+        if (!navigator.serviceWorker.controller)
+          navigator.serviceWorker.addEventListener("controllerchange", enable, {
+            once: true,
+          });
+      }
       const drive = document.createElement("button");
       drive.className = "accent drive";
       drive.textContent = "Save to Drive";

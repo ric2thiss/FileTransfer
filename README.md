@@ -33,6 +33,10 @@ For a byte-for-byte transfer test, set BASE to the Worker URL with a trailing sl
 
 ## Interrupted uploads and Google Drive
 
+For downloads over 8 MiB, browsers with an active service worker request and validate ranges before passing bytes to the browser download manager. Failed ranges are retried. The worker does not cache file contents. Browsers without service worker support use the direct Cloudflare download, which supports byte ranges and declares the response length.
+
+To test the actual browser download against a generated file, set RELAY_TEST_RECORD to a private path such as build/test-transfer.json when running tests/large.cjs. Set RELAY_TEST_UPLOAD_ONLY=1 to stop after upload. Then set RELAY_TEST_REUSE to that path and BASE to the frontend URL and run node tests/download.cjs. Keep the record private because it holds the transfer code.
+
 Keep the tab open and the selection unchanged. Resume upload reuses acknowledged parts. Reloading clears in-memory progress. Changing files starts a new reservation.
 
 The optional Google drive.file permission lets recipients save individual files or all files in the current transfer after sign-in. Keep the page open until saving finishes. The browser sends file data directly to Google. Relay stores no refresh token and uses no localStorage. Copies in Drive remain until the recipient deletes them. See public/privacy.html.

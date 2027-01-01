@@ -48,6 +48,13 @@ if (process.argv.includes("--web")) {
   )
     throw Error("Invalid API origin");
   fs.mkdirSync("dist/icons", { recursive: true });
+  fs.writeFileSync(
+    "dist/download-worker.js",
+    "const RELAY_API=" +
+      JSON.stringify(origin) +
+      ";\n" +
+      fs.readFileSync("public/download-worker.js", "utf8"),
+  );
   for (const [path, [type, encoded]] of Object.entries(assets)) {
     let data = Buffer.from(encoded, "base64");
     if (path === "/upload.js")
